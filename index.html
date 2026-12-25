@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>HeightLab</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0B0D14;--card:#151823;--card2:#1B1F2D;--line:#262B3B;--text:#F4F5F8;--muted:#9CA3B4;--red:#E11D48;--red2:#FB7185;--gold:#FBBF24;--green:#4ADE80;--ice:#BAE6FD}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;overscroll-behavior:none}
+button{font:inherit;color:inherit;border:none;background:none;cursor:pointer;padding:0}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:0}
+.app{position:relative;z-index:1;max-width:480px;margin:0 auto;min-height:100vh;padding-bottom:92px}
+.garland{display:flex;justify-content:space-between;padding:0 10px;height:22px;position:relative}
+.garland::before{content:"";position:absolute;left:0;right:0;top:4px;height:10px;border-bottom:2px solid #2C3346;border-radius:0 0 50% 50%}
+.bulb{width:9px;height:13px;border-radius:50% 50% 45% 45%;margin-top:9px;animation:tw 2.4s infinite ease-in-out;position:relative}
+.bulb:nth-child(4n+1){background:var(--red);box-shadow:0 0 10px var(--red)}
+.bulb:nth-child(4n+2){background:var(--gold);box-shadow:0 0 10px var(--gold);animation-delay:.6s}
+.bulb:nth-child(4n+3){background:var(--green);box-shadow:0 0 10px var(--green);animation-delay:1.2s}
+.bulb:nth-child(4n){background:var(--ice);box-shadow:0 0 10px var(--ice);animation-delay:1.8s}
+@keyframes tw{0%,100%{opacity:1}50%{opacity:.35}}
+.top{display:flex;justify-content:space-between;align-items:center;padding:8px 20px 0}
+.logo{display:flex;align-items:center;gap:8px;font:800 17px Manrope,sans-serif;letter-spacing:1px}
+.logo i{width:10px;height:10px;border-radius:5px;background:var(--red);box-shadow:0 0 12px var(--red)}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:6px 12px;font-size:13px;color:#D6D9E2}
+.screen{display:none;padding:0 20px;animation:in .35s ease}
+.screen.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+h1{font:800 30px/1.12 Manrope,sans-serif;margin:16px 0 6px;letter-spacing:-.5px}
+h2{font:700 19px Manrope,sans-serif;margin:0}
+.muted{color:var(--muted);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px}
+.hero{margin-top:18px;background:linear-gradient(135deg,#E11D48,#BE123C);border-radius:24px;padding:20px;position:relative;overflow:hidden;cursor:pointer;transition:transform .15s}
+.hero:active,.tap:active{transform:scale(.98)}
+.hero .tag{font:600 12px Inter;letter-spacing:1px;opacity:.9}
+.hero .t{font:800 25px Manrope,sans-serif;margin:8px 0 6px}
+.hero .d{font-size:14px;opacity:.92;max-width:220px;line-height:1.4}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border-radius:16px;padding:16px;font-weight:600;font-size:16px;transition:transform .12s,opacity .2s}
+.btn:active{transform:scale(.97)}
+.btn.red{background:var(--red);color:#fff;box-shadow:0 8px 24px rgba(225,29,72,.35)}
+.btn.white{background:#fff;color:#111}
+.btn.ghost{background:var(--card);border:1px solid var(--line)}
+.btn.small{width:auto;padding:11px 16px;font-size:15px;border-radius:14px}
+.row{display:flex;gap:12px;align-items:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ico{width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.badge{background:var(--red);color:#fff;font-size:11px;font-weight:600;border-radius:8px;padding:3px 7px}
+.prog{height:7px;border-radius:4px;background:#2A3042;overflow:hidden}
+.prog>b{display:block;height:100%;border-radius:4px;background:var(--green);transition:width .8s ease}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border-radius:16px;padding:4px;gap:4px}
+.seg button{padding:12px;border-radius:12px;color:var(--muted);font-weight:500}
+.seg button.on{background:#fff;color:#111;font-weight:600}
+.field{margin-top:16px}
+.field .l{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;color:#D6D9E2}
+.field .v{font:700 18px Manrope,sans-serif;color:#fff}
+.field .v small{font:500 13px Inter;color:var(--muted)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:30px;background:transparent;margin:4px 0 0}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--red) var(--p,50%),#2A3042 var(--p,50%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;border:6px solid var(--red);margin-top:-10px;box-shadow:0 0 0 6px rgba(225,29,72,.15)}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:#2A3042}
+input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:var(--red)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:5px solid var(--red)}
+.chips3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.opt{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 6px;text-align:center;font-size:13px;color:var(--muted);transition:all .2s}
+.opt.on{background:#2A1219;border-color:var(--red);color:#fff;font-weight:600}
+.big{font:800 56px Manrope,sans-serif;letter-spacing:-1px;line-height:1}
+.live{display:flex;justify-content:space-between;align-items:flex-end;margin-top:14px}
+.bar{position:relative;height:34px;margin-top:14px}
+.bar .tr{position:absolute;left:0;right:0;top:13px;height:8px;border-radius:4px;background:#2A3042}
+.bar .co{position:absolute;top:13px;height:8px;border-radius:4px;background:var(--red);transition:all .8s ease}
+.bar .me{position:absolute;top:8px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:var(--bg);border:4px solid #fff;transition:left .8s ease}
+.bar .fi{position:absolute;top:3px;width:4px;height:28px;margin-left:-2px;border-radius:2px;background:var(--gold);box-shadow:0 0 10px var(--gold);transition:left .8s ease}
+.legend{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+#chartPath{stroke-dasharray:900;stroke-dashoffset:900}
+#chartPath.draw{animation:draw 1.4s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.lock{position:relative;overflow:hidden}
+.blur{filter:blur(4px);opacity:.6;display:flex;flex-direction:column;gap:7px;margin:10px 0}
+.blur i{display:block;height:10px;border-radius:5px;background:#3A4155}
+.focus{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.focus button{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 12px;text-align:left;transition:all .2s}
+.focus button b{display:block;font-weight:600;font-size:15px;margin-bottom:3px}
+.focus button span{font-size:12px;color:var(--muted)}
+.focus button.on{border-color:var(--red);background:#2A1219}
+.scan{position:relative;height:230px;border-radius:24px;background:radial-gradient(circle at 50% 40%,#1D2234,#121522);border:1px solid var(--line);overflow:hidden;display:flex;align-items:center;justify-content:center;margin-top:12px}
+.scan .ln{position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--red2),transparent);box-shadow:0 0 14px var(--red2);animation:sweep 2.6s ease-in-out infinite}
+@keyframes sweep{0%,100%{top:12%}50%{top:86%}}
+.dot{animation:blink 1.8s infinite}
+@keyframes blink{50%{opacity:.25}}
+.plan{display:flex;justify-content:space-between;align-items:center;width:100%;padding:15px 16px;border-radius:18px;background:var(--card);border:2px solid var(--line);margin-top:10px;text-align:left;transition:all .2s}
+.plan.on{border-color:var(--red);background:#2A1219}
+.plan .p{font:800 21px Manrope,sans-serif}
+.star{color:var(--gold)}
+.steps{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:18px}
+.stp{width:62px;height:62px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:800 24px Manrope,sans-serif}
+.stp.done{background:var(--green);color:#0B0D14}
+.stp.wait{border:3px dashed #4B5368;color:#6B7389}
+.stp.gift{border-radius:20px;background:#2A1219;border:2px solid var(--red);animation:wob 2.2s infinite}
+@keyframes wob{0%,100%{transform:rotate(0)}10%{transform:rotate(-8deg)}20%{transform:rotate(8deg)}30%{transform:rotate(0)}}
+.link{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px 6px 6px 14px;margin-top:18px}
+.link span{flex:1;font-size:13px;color:#D6D9E2;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:rgba(14,16,24,.92);backdrop-filter:blur(12px);border-top:1px solid #1E2231;padding:8px 8px calc(10px + env(safe-area-inset-bottom))}
+.nav .in{max-width:480px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
+.nav button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--muted);padding:4px 0}
+.nav button.on{color:var(--red2);font-weight:600}
+.nav svg{width:22px;height:22px}
+.toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%) translateY(20px);background:#fff;color:#111;font-weight:600;font-size:14px;border-radius:14px;padding:12px 18px;opacity:0;transition:all .3s;z-index:9;pointer-events:none}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.mt8{margin-top:8px}.mt12{margin-top:12px}.mt16{margin-top:16px}.mt20{margin-top:20px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}#chartPath{stroke-dashoffset:0}}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div class="app">
+  <div class="garland" aria-hidden="true" id="garland"></div>
+  <div class="top">
+    <div class="logo"><i></i>HEIGHTLAB</div>
+    <div class="chip" id="ny"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6H9zM12 6l4 7H8zM12 10l5 8H7zM11 18h2v4h-2z" fill="#4ADE80"/></svg><span id="nyText">Новый год скоро</span></div>
+  </div>
+
+  <!-- HOME -->
+  <section class="screen on" id="s-home">
+    <div class="muted" style="margin-top:16px" id="hello">Привет!</div>
+    <h1>Сколько ты ещё вырастешь?</h1>
+    <div class="muted">Новогодний прогноз на 2027 · 60 секунд · бесплатно</div>
+
+    <div class="hero" data-go="height" role="button" tabindex="0">
+      <svg width="170" height="120" viewBox="0 0 170 120" aria-hidden="true" style="position:absolute;right:-8px;bottom:8px;opacity:.3"><path d="M4 108C40 104 60 90 82 62 100 38 124 22 166 16" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="82" cy="62" r="6" fill="#fff"/><circle cx="166" cy="16" r="6" fill="#fff"/></svg>
+      <div class="tag">ГЛАВНОЕ</div>
+      <div class="t">Прогноз роста</div>
+      <div class="d">Генетика + возраст. Твой рост по годам на графике</div>
+      <div class="btn white small mt16" style="display:inline-flex">Узнать свой рост →</div>
+    </div>
+
+    <div class="card row mt12 tap" data-go="face" role="button" tabindex="0" style="cursor:pointer">
+      <div class="ico" style="background:#2A1219"><svg width="28" height="28" viewBox="0 0 30 30" aria-hidden="true"><path d="M15 4c-5 0-8 4-8 9 0 6 4 12 8 12s8-6 8-12c0-5-3-9-8-9z" fill="none" stroke="#FB7185" stroke-width="2"/><path d="M10 19c2 3 4 4 5 4s3-1 5-4" fill="none" stroke="#FB7185" stroke-width="2" stroke-dasharray="2 3"/></svg></div>
+      <div style="flex:1"><div class="row" style="gap:8px"><h2 style="font-size:17px">Анализ лица</h2><span class="badge">NEW</span></div><div class="muted" style="font-size:13px;margin-top:3px">Отёки, осанка, кожа, контур челюсти</div></div>
+      <span style="color:#6B7389">›</span>
+    </div>
+
+    <div class="grid2 mt12">
+      <div class="card tap" data-act="xray" role="button" tabindex="0" style="cursor:pointer;padding:16px">
+        <svg width="24" height="24" viewBox="0 0 26 26" aria-hidden="true"><rect x="7" y="3" width="12" height="20" rx="4" fill="none" stroke="#D6D9E2" stroke-width="2"/><path d="M10 9h6M10 13h6M10 17h6" stroke="#D6D9E2" stroke-width="2" stroke-linecap="round"/></svg>
+        <div style="font-weight:600;margin-top:8px">Зоны роста</div><div class="muted" style="font-size:12px;margin-top:2px">Разбор рентгена кисти</div>
+      </div>
+      <div class="card tap" data-act="mentor" role="button" tabindex="0" style="cursor:pointer;padding:16px">
+        <svg width="24" height="24" viewBox="0 0 26 26" aria-hidden="true"><path d="M5 6h16v11H11l-5 4v-4H5z" fill="none" stroke="#D6D9E2" stroke-width="2" stroke-linejoin="round"/><circle cx="10" cy="11.5" r="1.3" fill="#D6D9E2"/><circle cx="16" cy="11.5" r="1.3" fill="#D6D9E2"/></svg>
+        <div style="font-weight:600;margin-top:8px">ИИ-наставник</div><div class="muted" style="font-size:12px;margin-top:2px">Сон, осанка, питание</div>
+      </div>
+    </div>
+
+    <div class="card mt12 tap" data-go="invite" role="button" tabindex="0" style="cursor:pointer;background:#10201A;border-color:#1F3A2B">
+      <div class="row"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="4" y="10" width="18" height="12" rx="2" fill="none" stroke="#4ADE80" stroke-width="2"/><path d="M2 10h22M13 10v12M13 10c-2-5-7-5-7-2s4 2 7 2c3 0 7 1 7-2s-5-3-7 2" fill="none" stroke="#4ADE80" stroke-width="2"/></svg>
+      <div style="flex:1"><div style="font-weight:600;font-size:14px">Новогодний подарок: позови <span class="goalN">2</span> друзей — полный разбор бесплатно</div><div class="prog mt8"><b class="refBar" style="width:0"></b></div></div>
+      <span class="refTxt" style="color:var(--green);font-weight:600;font-size:13px">0/2</span></div>
+    </div>
+  </section>
+
+  <!-- HEIGHT -->
+  <section class="screen" id="s-height">
+    <h1 style="font-size:24px">Прогноз роста</h1>
+    <div class="card">
+      <div class="muted" style="font-size:12px;letter-spacing:1px;font-weight:600">ТВОЙ ПРОГНОЗ</div>
+      <div class="live"><div><span class="big" id="liveH">176.5</span> <span class="muted" style="font-size:18px">см</span><div style="color:var(--red2);font-size:13px;margin-top:4px" id="liveC">коридор 169–185 см</div></div>
+      <div style="text-align:right"><div class="muted" style="font-size:12px">ещё вырастешь</div><div style="font:800 26px Manrope,sans-serif;color:var(--green)" id="liveL">+11.5</div></div></div>
+    </div>
+    <div class="muted" style="font-size:12px;margin:8px 0 14px">Цифра меняется сразу, пока двигаешь ползунки</div>
+    <div class="seg"><button id="gm" class="on">Парень</button><button id="gf">Девушка</button></div>
+    <div id="fields"></div>
+    <div class="field"><div class="l">Стадия скачка роста</div>
+      <div class="chips3" id="stage"><button class="opt" data-v="early">Ещё не начался</button><button class="opt on" data-v="now">Расту сейчас</button><button class="opt" data-v="done">Почти не расту</button></div>
+    </div>
+    <button class="btn red mt20" data-go="result">Показать мой график роста</button>
+  </section>
+
+  <!-- RESULT -->
+  <section class="screen" id="s-result">
+    <h1 style="font-size:24px">Твой результат</h1>
+    <div class="card">
+      <div class="row" style="justify-content:space-between;align-items:flex-end">
+        <div><div class="muted" style="font-size:12px;letter-spacing:1px;font-weight:600">ИТОГОВЫЙ РОСТ</div><span class="big" id="rH">0</span> <span class="muted" style="font-size:18px">см</span></div>
+        <div style="background:#10201A;color:var(--green);border-radius:12px;padding:8px 10px;font-size:13px;font-weight:600;text-align:right;line-height:1.3" id="rP">выше 50%<br>сверстников</div>
+      </div>
+      <div class="bar"><div class="tr"></div><div class="co" id="rCo"></div><div class="me" id="rMe"></div><div class="fi" id="rFi"></div></div>
+      <div class="legend"><span id="lgNow">сейчас 165</span><span style="color:var(--red2)" id="lgC">коридор</span><span id="lgT">цель 180</span></div>
+    </div>
+    <div class="card mt12" style="padding:16px 14px 10px">
+      <div class="row" style="justify-content:space-between"><span style="font-size:13px;font-weight:600;color:#D6D9E2">Рост по годам</span><span class="muted" style="font-size:12px">примерно</span></div>
+      <svg id="chart" viewBox="0 0 330 140" width="100%" role="img" aria-label="График прогноза роста по годам"></svg>
+    </div>
+    <div class="grid2 mt12">
+      <button class="btn white" id="shareBtn"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8l12-6-4 13-3-5z" fill="none" stroke="#111" stroke-width="1.8" stroke-linejoin="round"/></svg>Поделиться</button>
+      <button class="btn ghost" id="cardBtn">Карточка в чат</button>
+    </div>
+    <div class="card mt12 lock" style="border-color:#3A1A24">
+      <div class="row" style="gap:8px"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect x="3" y="8" width="12" height="8" rx="2" fill="#FB7185"/><path d="M6 8V6a3 3 0 016 0v2" fill="none" stroke="#FB7185" stroke-width="2"/></svg><h2 style="font-size:16px">Как дойти до верха коридора</h2></div>
+      <div class="blur" aria-hidden="true"><i style="width:92%"></i><i style="width:76%"></i><i style="width:84%"></i></div>
+      <div class="muted" style="font-size:13px">План сна, питания и осанки под твой возраст</div>
+      <button class="btn red mt12" data-go="pro">Открыть полный разбор</button>
+      <button class="mt12" data-go="invite" style="width:100%;color:var(--green);font-weight:600;font-size:13px">или бесплатно за <span class="goalN">2</span> друзей</button>
+    </div>
+    <div class="card mt12 row tap" data-go="face" role="button" tabindex="0" style="cursor:pointer;justify-content:space-between;border-style:dashed;padding:14px 16px">
+      <span style="font-size:14px">Рост узнал. А что с <b>лицом</b>?</span><span style="color:var(--red2);font-weight:600;font-size:13px">Проверить →</span>
+    </div>
+  </section>
+
+  <!-- FACE -->
+  <section class="screen" id="s-face">
+    <h1 style="font-size:24px">Анализ лица</h1>
+    <div class="muted">Покажем, что можно подтянуть за 30 дней. Без оценок «красиво — некрасиво».</div>
+    <div class="scan" aria-hidden="true">
+      <svg width="170" height="200" viewBox="0 0 200 226">
+        <path d="M100 14c-44 0-66 32-66 74 0 30 10 58 28 78 12 13 25 22 38 22s26-9 38-22c18-20 28-48 28-78 0-42-22-74-66-74z" fill="#1E2335" stroke="#3B4258" stroke-width="2"/>
+        <path d="M40 120c6 30 20 52 38 66 8 6 15 9 22 9s14-3 22-9c18-14 32-36 38-66" fill="none" stroke="#FB7185" stroke-width="3" stroke-dasharray="6 5"/>
+        <g fill="#E11D48"><circle class="dot" cx="70" cy="92" r="3"/><circle class="dot" cx="130" cy="92" r="3" style="animation-delay:.3s"/><circle class="dot" cx="100" cy="122" r="3" style="animation-delay:.6s"/><circle class="dot" cx="82" cy="152" r="2.5" style="animation-delay:.9s"/><circle class="dot" cx="118" cy="152" r="2.5" style="animation-delay:1.2s"/><circle class="dot" cx="52" cy="140" r="2"/><circle class="dot" cx="148" cy="140" r="2" style="animation-delay:.5s"/><circle class="dot" cx="100" cy="194" r="3" style="animation-delay:.8s"/><circle class="dot" cx="64" cy="66" r="2"/><circle class="dot" cx="136" cy="66" r="2" style="animation-delay:.4s"/></g>
+        <path d="M70 92L100 98 130 92M100 98V122M82 152L100 156 118 152M52 140L82 152M148 140L118 152" fill="none" stroke="#E11D48" stroke-width="1" opacity=".55"/>
+        <ellipse cx="70" cy="104" rx="16" ry="6" fill="#38BDF8" opacity=".35"/><ellipse cx="130" cy="104" rx="16" ry="6" fill="#38BDF8" opacity=".35"/>
+      </svg>
+      <div class="ln"></div>
+    </div>
+    <h2 class="mt20" style="font-size:17px">Что разобрать в первую очередь?</h2>
+    <div class="focus" id="focus">
+      <button data-v="jaw" class="on"><b>Челюсть и овал</b><span>контур, шея, осанка</span></button>
+      <button data-v="skin"><b>Кожа и отёки</b><span>свежесть, мешки</span></button>
+      <button data-v="eyes"><b>Глаза и брови</b><span>зона глаз</span></button>
+      <button data-v="style"><b>Стрижка и стиль</b><span>общий образ</span></button>
+    </div>
+    <div class="card mt16" style="padding:14px 16px">
+      <div style="font-size:13px;color:#D6D9E2;line-height:1.55">1. Нажми кнопку — откроется чат с ботом<br>2. Пришли фото анфас при дневном свете<br>3. Через минуту получишь карточку с разбором</div>
+    </div>
+    <button class="btn red mt16" id="faceBtn">Отправить фото боту</button>
+    <div class="muted" style="font-size:12px;text-align:center;margin-top:10px">Фото не сохраняется на диск — только для разбора</div>
+  </section>
+
+  <!-- PRO -->
+  <section class="screen" id="s-pro">
+    <h1 style="font-size:24px">Полный разбор</h1>
+    <div style="display:flex;flex-direction:column;gap:8px;font-size:14px;color:#D6D9E2">
+      <div class="row" style="gap:10px"><span style="color:var(--green)">✓</span>План сна, питания и осанки на 30 дней</div>
+      <div class="row" style="gap:10px"><span style="color:var(--green)">✓</span>Разбор лица или рентгена: каждая зона</div>
+      <div class="row" style="gap:10px"><span style="color:var(--green)">✓</span>Вывод по твоей цели по росту</div>
+    </div>
+    <button class="plan on" data-plan="one"><span><b style="font:700 16px Manrope,sans-serif">Разбор</b><br><span class="muted" style="font-size:13px">один полный разбор</span></span><span class="p"><span id="s1">50</span> <span class="star">★</span></span></button>
+    <button class="plan" data-plan="pro"><span><b style="font:700 16px Manrope,sans-serif">PRO · 30 дней</b> <span class="badge">ВЫГОДНО</span><br><span class="muted" style="font-size:13px">всё без лимитов + наставник</span></span><span class="p"><span id="s2">150</span> <span class="star">★</span></span></button>
+    <div class="card mt16" style="padding:12px 14px;font-size:13px;color:var(--muted);line-height:1.5">Оплата звёздами Telegram — прямо в чате, в 2 касания. Звёзды можно купить в Telegram картой.</div>
+    <button class="btn red mt20" id="payBtn">Оплатить звёздами</button>
+    <button class="mt12" data-go="invite" style="width:100%;color:var(--green);font-weight:600;font-size:14px">Нет звёзд? Получи бесплатно за <span class="goalN">2</span> друзей</button>
+  </section>
+
+  <!-- INVITE -->
+  <section class="screen" id="s-invite">
+    <div class="steps" id="steps"></div>
+    <h1 style="text-align:center;font-size:25px" id="invT">Позови друзей — полный разбор твой</h1>
+    <div class="muted" style="text-align:center;max-width:310px;margin:0 auto;line-height:1.45">Друг засчитывается, когда откроет бота и подпишется на канал HeightLab</div>
+    <div class="link"><span id="refLink">t.me/heightlab_ai_bot</span><button class="btn ghost small" id="copyBtn" style="padding:10px 14px;font-size:13px">Копировать</button></div>
+    <button class="btn white mt12" id="invBtn"><svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8l12-6-4 13-3-5z" fill="none" stroke="#111" stroke-width="1.8" stroke-linejoin="round"/></svg>Отправить другу в Telegram</button>
+    <div class="card mt20" style="border-style:dashed;padding:14px 16px">
+      <div style="font-size:13px;font-weight:600;color:#D6D9E2">Что получишь</div>
+      <div class="row mt8" style="justify-content:space-between;font-size:13px"><span class="muted"><span class="goalN">2</span> друга</span><span>полный разбор</span></div>
+      <div class="row mt8" style="justify-content:space-between;font-size:13px"><span class="muted">каждые следующие <span class="goalN">2</span></span><span>ещё один разбор</span></div>
+    </div>
+  </section>
+</div>
+
+<nav class="nav" aria-label="Разделы"><div class="in">
+  <button data-go="home" class="on"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M3 10l8-7 8 7v9h-5v-6H8v6H3z" fill="currentColor"/></svg>Главная</button>
+  <button data-go="height"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M3 18C8 17 11 12 13 8s4-5 6-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Прогноз</button>
+  <button data-go="face"><svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 13c1.5 1.5 4.5 1.5 6 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Лицо</button>
+  <button data-go="invite"><svg viewBox="0 0 22 22" aria-hidden="true"><rect x="3" y="9" width="16" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2 9h18M11 9v10" stroke="currentColor" stroke-width="2"/></svg>Друзья</button>
+</div></nav>
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  "use strict";
+  var tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+  var Q = new URLSearchParams(location.search);
+  var BOT = (Q.get("bot") || "heightlab_ai_bot").replace(/[^A-Za-z0-9_]/g, "");
+  var UID = (Q.get("uid") || "").replace(/\D/g, "");
+  var GOAL = Math.max(1, parseInt(Q.get("goal"), 10) || 2);
+  var REFS = Math.max(0, parseInt(Q.get("refs"), 10) || 0);
+  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function num(k, d, lo, hi) { var v = parseInt(Q.get(k), 10); return v >= lo && v <= hi ? v : d; }
+  function $(id) { return document.getElementById(id); }
+  function haptic(t) { try { tg && tg.HapticFeedback && tg.HapticFeedback.impactOccurred(t || "light"); } catch (e) {} }
+  function toast(t) { var el = $("toast"); el.textContent = t; el.classList.add("on"); setTimeout(function () { el.classList.remove("on"); }, 1800); }
+
+  if (tg) {
+    try { tg.ready(); tg.expand(); tg.setHeaderColor("#0B0D14"); tg.setBackgroundColor("#0B0D14"); } catch (e) {}
+    var u = tg.initDataUnsafe && tg.initDataUnsafe.user;
+    if (u && u.first_name) $("hello").textContent = "Привет, " + u.first_name + "!";
+    if (!UID && u && u.id) UID = String(u.id);
+  }
+
+  // ---------- New Year chip + garland ----------
+  (function () {
+    var now = new Date(), y = now.getFullYear();
+    var ny = new Date(y + 1, 0, 1), days = Math.ceil((ny - now) / 864e5);
+    $("nyText").textContent = (now.getMonth() === 0 && now.getDate() <= 10) ? "С Новым " + y + "!" : "До " + (y + 1) + ": " + days + " " + (days % 10 === 1 && days % 100 !== 11 ? "день" : (days % 10 >= 2 && days % 10 <= 4 && (days % 100 < 10 || days % 100 >= 20) ? "дня" : "дней"));
+    var g = $("garland"), html = "";
+    for (var i = 0; i < 16; i++) html += '<span class="bulb" style="animation-delay:' + (i * 0.15).toFixed(2) + 's"></span>';
+    g.innerHTML = html;
+  })();
+
+  // ---------- snow ----------
+  (function () {
+    var c = $("snow"), x = c.getContext("2d"), W, H, flakes = [], run = !reduce;
+    function size() { var d = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight; c.width = W * d; c.height = H * d; x.setTransform(d, 0, 0, d, 0, 0); }
+    size(); addEventListener("resize", size);
+    for (var i = 0; i < 55; i++) flakes.push({ x: Math.random() * W, y: Math.random() * H, r: 0.8 + Math.random() * 2.2, s: 0.3 + Math.random() * 0.8, w: Math.random() * 6.28 });
+    function frame() {
+      x.clearRect(0, 0, W, H);
+      for (var i = 0; i < flakes.length; i++) {
+        var f = flakes[i]; f.y += f.s; f.w += 0.01; f.x += Math.sin(f.w) * 0.3;
+        if (f.y > H + 4) { f.y = -4; f.x = Math.random() * W; }
+        x.beginPath(); x.arc(f.x, f.y, f.r, 0, 6.283); x.fillStyle = "rgba(255,255,255," + (0.25 + f.r / 5) + ")"; x.fill();
+      }
+      if (run) requestAnimationFrame(frame);
+    }
+    frame();
+    document.addEventListener("visibilitychange", function () { var was = run; run = !document.hidden && !reduce; if (run && !was) frame(); });
+  })();
+
+  // ---------- state ----------
+  var S = {
+    g: Q.get("g") === "f" ? "f" : "m",
+    age: num("age", 15, 10, 20), cur: num("cur", 165, 120, 205), dad: num("dad", 178, 150, 210),
+    mom: num("mom", 162, 140, 195), tgt: num("tgt", 180, 140, 215), stage: "now", focus: "jaw", plan: "one"
+  };
+  var FIELDS = [
+    ["age", "Возраст", "лет", 10, 20], ["cur", "Твой рост сейчас", "см", 120, 205],
+    ["dad", "Рост папы", "см", 150, 210], ["mom", "Рост мамы", "см", 140, 195], ["tgt", "Цель по росту", "см", 140, 215]
+  ];
+  $("fields").innerHTML = FIELDS.map(function (f) {
+    return '<div class="field"><div class="l"><label for="f-' + f[0] + '">' + f[1] + '</label><span class="v"><span id="v-' + f[0] + '"></span> <small>' + f[2] + '</small></span></div>' +
+      '<input id="f-' + f[0] + '" type="range" min="' + f[3] + '" max="' + f[4] + '" step="1"></div>';
+  }).join("");
+
+  function calc() {
+    var base = (S.dad + S.mom + (S.g === "m" ? 13 : -13)) / 2, fin, lo, hi;
+    if (S.stage === "done") { fin = Math.max(S.cur, Math.min(base, S.cur + 2)); lo = S.cur; hi = S.cur + 3; }
+    else { fin = Math.max(base, S.cur); lo = Math.max(S.cur, Math.round(base - 8)); hi = Math.max(S.cur, Math.round(base + 8)); }
+    var mean = S.g === "m" ? 176 : 163, sd = S.g === "m" ? 7 : 6.5;
+    var z = (fin - mean) / sd, t = 1 / (1 + 0.2316419 * Math.abs(z)), d = 0.3989423 * Math.exp(-z * z / 2);
+    var p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
+    var pct = Math.round((z > 0 ? 1 - p : p) * 100);
+    return { fin: Math.round(fin * 10) / 10, lo: lo, hi: hi, left: Math.max(0, fin - S.cur), pct: Math.min(99, Math.max(1, pct)) };
+  }
+  function paint() {
+    FIELDS.forEach(function (f) {
+      var el = $("f-" + f[0]); el.value = S[f[0]]; $("v-" + f[0]).textContent = S[f[0]];
+      el.style.setProperty("--p", ((S[f[0]] - f[3]) / (f[4] - f[3]) * 100) + "%");
+    });
+    var r = calc();
+    $("liveH").textContent = r.fin.toFixed(1);
+    $("liveC").textContent = "коридор " + r.lo + "–" + r.hi + " см";
+    $("liveL").textContent = "+" + r.left.toFixed(1);
+    $("gm").classList.toggle("on", S.g === "m"); $("gf").classList.toggle("on", S.g === "f");
+    [].forEach.call($("stage").children, function (b) { b.classList.toggle("on", b.dataset.v === S.stage); });
+  }
+  FIELDS.forEach(function (f) {
+    $("f-" + f[0]).addEventListener("input", function (e) { S[f[0]] = +e.target.value; paint(); });
+    $("f-" + f[0]).addEventListener("change", function () { haptic("light"); });
+  });
+  $("gm").onclick = function () { S.g = "m"; haptic(); paint(); };
+  $("gf").onclick = function () { S.g = "f"; haptic(); paint(); };
+  $("stage").onclick = function (e) { var b = e.target.closest(".opt"); if (b) { S.stage = b.dataset.v; haptic(); paint(); } };
+  paint();
+
+  // ---------- result ----------
+  function countUp(el, to) {
+    if (reduce) { el.textContent = to.toFixed(1); return; }
+    var t0 = performance.now(), from = to - 25;
+    (function step(t) { var k = Math.min(1, (t - t0) / 1100), e = 1 - Math.pow(1 - k, 3); el.textContent = (from + (to - from) * e).toFixed(1); if (k < 1) requestAnimationFrame(step); })(t0);
+  }
+  function showResult() {
+    var r = calc(), vals = [S.cur, r.lo, r.hi, S.tgt], mn = Math.min.apply(0, vals) - 4, mx = Math.max.apply(0, vals) + 4;
+    function X(v) { return ((v - mn) / (mx - mn) * 100) + "%"; }
+    countUp($("rH"), r.fin);
+    $("rP").innerHTML = "выше " + r.pct + "%<br>" + (S.g === "m" ? "парней" : "девушек");
+    $("rCo").style.left = X(r.lo); $("rCo").style.width = ((r.hi - r.lo) / (mx - mn) * 100) + "%";
+    $("rMe").style.left = X(S.cur); $("rFi").style.left = X(r.fin);
+    $("lgNow").textContent = "сейчас " + S.cur; $("lgC").textContent = "коридор " + r.lo + "–" + r.hi; $("lgT").textContent = "цель " + S.tgt;
+    // chart
+    var end = S.g === "m" ? 19 : 17, a0 = Math.min(S.age, end - 1), n = Math.max(2, end - a0), pts = [];
+    for (var i = 0; i <= n; i++) { var k = i / n, e = 1 - Math.pow(1 - k, 2); pts.push([a0 + i, S.cur + (r.fin - S.cur) * e]); }
+    var hmin = Math.floor(S.cur - 2), hmax = Math.ceil(Math.max(r.fin, S.tgt) + 2);
+    function px(a) { return 34 + (a - a0) / n * 284; } function py(h) { return 108 - (h - hmin) / (hmax - hmin) * 92; }
+    var d = "M" + px(pts[0][0]) + " " + py(pts[0][1]);
+    for (var j = 1; j < pts.length; j++) { var p0 = pts[j - 1], p1 = pts[j], cx = (px(p0[0]) + px(p1[0])) / 2; d += " C" + cx + " " + py(p0[1]) + " " + cx + " " + py(p1[1]) + " " + px(p1[0]) + " " + py(p1[1]); }
+    var s = "";
+    [hmin, Math.round((hmin + hmax) / 2), hmax].forEach(function (h) { s += '<line x1="30" x2="322" y1="' + py(h) + '" y2="' + py(h) + '" stroke="#262B3B"/><text x="0" y="' + (py(h) + 4) + '" fill="#6B7389" font-size="10" font-family="Inter">' + h + '</text>'; });
+    if (S.tgt <= hmax) s += '<line x1="30" x2="322" y1="' + py(S.tgt) + '" y2="' + py(S.tgt) + '" stroke="#FBBF24" stroke-dasharray="4 5" opacity=".7"/><text x="322" y="' + (py(S.tgt) - 5) + '" fill="#FBBF24" font-size="10" text-anchor="end" font-family="Inter">цель ' + S.tgt + '</text>';
+    s += '<path id="chartPath" d="' + d + '" fill="none" stroke="#E11D48" stroke-width="3.5" stroke-linecap="round"/>';
+    pts.forEach(function (p, i) {
+      var last = i === pts.length - 1;
+      s += '<circle cx="' + px(p[0]) + '" cy="' + py(p[1]) + '" r="' + (last ? 7 : i === 0 ? 6 : 4) + '" fill="' + (i === 0 ? "#0B0D14" : "#E11D48") + '" stroke="' + (i === 0 || last ? "#fff" : "none") + '" stroke-width="3"/>';
+      s += '<text x="' + px(p[0]) + '" y="132" fill="#9CA3B4" font-size="11" text-anchor="middle" font-family="Inter">' + p[0] + '</text>';
+    });
+    var fy = Math.abs(py(S.tgt) - py(r.fin)) < 18 ? py(r.fin) + 22 : py(r.fin) - 13;
+    s += '<text x="' + px(pts[pts.length - 1][0]) + '" y="' + fy + '" fill="#fff" font-size="12" font-weight="700" text-anchor="end" font-family="Manrope,sans-serif">' + r.fin.toFixed(1) + '</text>';
+    $("chart").innerHTML = s;
+    requestAnimationFrame(function () { var cp = $("chartPath"); if (cp) cp.classList.add("draw"); });
+    confetti();
+    haptic("medium");
+  }
+  function confetti() {
+    if (reduce) return;
+    var c = document.createElement("canvas"); c.style.cssText = "position:fixed;inset:0;pointer-events:none;z-index:8"; document.body.appendChild(c);
+    var x = c.getContext("2d"), W = c.width = innerWidth, H = c.height = innerHeight, ps = [], cols = ["#E11D48", "#FBBF24", "#4ADE80", "#BAE6FD", "#fff"];
+    for (var i = 0; i < 90; i++) ps.push({ x: W / 2, y: H * 0.3, vx: (Math.random() - 0.5) * 9, vy: -Math.random() * 9 - 3, s: 4 + Math.random() * 5, r: Math.random() * 6, c: cols[i % 5] });
+    var t0 = performance.now();
+    (function f(t) {
+      x.clearRect(0, 0, W, H);
+      ps.forEach(function (p) { p.vy += 0.28; p.x += p.vx; p.y += p.vy; p.r += 0.1; x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c; x.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); x.restore(); });
+      if (t - t0 < 2200) requestAnimationFrame(f); else c.remove();
+    })(t0);
+  }
+
+  // ---------- bot actions (deep links) ----------
+  function toBot(param) {
+    haptic("medium");
+    var url = "https://t.me/" + BOT + "?start=" + param;
+    if (tg && tg.openTelegramLink) { tg.openTelegramLink(url); setTimeout(function () { try { tg.close(); } catch (e) {} }, 400); }
+    else window.open(url, "_blank");
+  }
+  var refUrl = "https://t.me/" + BOT + (UID ? "?start=ref_" + UID : "");
+  function share(text) {
+    var u = "https://t.me/share/url?url=" + encodeURIComponent(refUrl) + "&text=" + encodeURIComponent(text);
+    if (tg && tg.openTelegramLink) tg.openTelegramLink(u); else window.open(u, "_blank");
+  }
+  $("cardBtn").onclick = function () { toBot(["app_h", S.g, S.age, S.cur, S.dad, S.mom, S.tgt].join("_")); };
+  $("shareBtn").onclick = function () { share("Мой прогноз роста — " + calc().fin.toFixed(1) + " см 🎄 А сколько вырастешь ты?"); };
+  $("invBtn").onclick = function () { share("Узнай свой прогноз роста за 60 секунд 🎄 Бесплатно"); };
+  $("copyBtn").onclick = function () {
+    var done = function () { toast("Ссылка скопирована"); haptic("light"); };
+    if (navigator.clipboard) navigator.clipboard.writeText(refUrl).then(done, function () { toast(refUrl); }); else toast(refUrl);
+  };
+  $("focus").onclick = function (e) { var b = e.target.closest("button"); if (!b) return; S.focus = b.dataset.v; haptic(); [].forEach.call(this.children, function (x) { x.classList.toggle("on", x === b); }); };
+  $("faceBtn").onclick = function () { toBot("app_face_" + S.focus); };
+  [].forEach.call(document.querySelectorAll(".plan"), function (b) { b.onclick = function () { S.plan = b.dataset.plan; haptic(); [].forEach.call(document.querySelectorAll(".plan"), function (x) { x.classList.toggle("on", x === b); }); }; });
+  $("payBtn").onclick = function () { toBot("app_pay_" + S.plan); };
+  $("s1").textContent = num("s1", 50, 1, 10000); $("s2").textContent = num("s2", 150, 1, 10000);
+
+  // ---------- invite ----------
+  (function () {
+    var have = REFS % GOAL, left = GOAL - have, html = "";
+    for (var i = 0; i < GOAL; i++) html += (i ? '<span style="width:20px;height:3px;border-radius:2px;background:#3B4258"></span>' : "") + (i < have ? '<div class="stp done">✓</div>' : '<div class="stp wait">' + (i + 1) + '</div>');
+    html += '<span style="width:20px;height:3px;border-radius:2px;background:#3B4258"></span><div class="stp gift"><svg width="28" height="28" viewBox="0 0 26 26" aria-hidden="true"><rect x="4" y="10" width="18" height="12" rx="2" fill="none" stroke="#FB7185" stroke-width="2"/><path d="M2 10h22M13 10v12M13 10c-2-5-7-5-7-2s4 2 7 2c3 0 7 1 7-2s-5-3-7 2" fill="none" stroke="#FB7185" stroke-width="2"/></svg></div>';
+    $("steps").innerHTML = html;
+    $("invT").textContent = have === 0 ? "Позови " + GOAL + " друзей — полный разбор твой" : "Ещё " + left + " — и полный разбор твой";
+    $("refLink").textContent = refUrl.replace("https://", "");
+    [].forEach.call(document.querySelectorAll(".goalN"), function (e) { e.textContent = GOAL; });
+    [].forEach.call(document.querySelectorAll(".refTxt"), function (e) { e.textContent = have + "/" + GOAL; });
+    setTimeout(function () { [].forEach.call(document.querySelectorAll(".refBar"), function (e) { e.style.width = (have / GOAL * 100) + "%"; }); }, 300);
+  })();
+
+  // ---------- navigation ----------
+  var stack = ["home"];
+  function go(name, back) {
+    if (!$("s-" + name)) return;
+    [].forEach.call(document.querySelectorAll(".screen"), function (s) { s.classList.toggle("on", s.id === "s-" + name); });
+    [].forEach.call(document.querySelectorAll(".nav button"), function (b) { b.classList.toggle("on", b.dataset.go === name || (name === "result" && b.dataset.go === "height") || (name === "pro" && b.dataset.go === "home")); });
+    if (!back && stack[stack.length - 1] !== name) stack.push(name);
+    if (name === "home") stack = ["home"];
+    if (tg && tg.BackButton) { if (stack.length > 1) tg.BackButton.show(); else tg.BackButton.hide(); }
+    scrollTo(0, 0);
+    if (name === "result") showResult();
+  }
+  document.addEventListener("click", function (e) {
+    var g = e.target.closest("[data-go]"); if (g) { haptic(); go(g.dataset.go); return; }
+    var a = e.target.closest("[data-act]"); if (a) toBot("app_" + a.dataset.act);
+  });
+  document.addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.key === " ") && e.target.matches("[role=button]")) { e.preventDefault(); e.target.click(); } });
+  if (tg && tg.BackButton) tg.BackButton.onClick(function () { stack.pop(); go(stack[stack.length - 1] || "home", true); });
+  var start = Q.get("screen"); if (start) go(start);
+})();
+</script>
+</body>
+</html>
